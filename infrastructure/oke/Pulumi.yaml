@@ -1,0 +1,7 @@
+name: oke
+description: oke in oci
+runtime: go
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: oci-go

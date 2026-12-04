@@ -1,3 +1,5 @@
 [tools]
-terraform = "1.12.2"
-terragrunt = "0.81.6"
+go = "1.26.5"
+pulumi = "3.262.0"
+"go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint" = "2.13.2"
+"go:golang.org/x/tools/gopls" = "0.23.0"
