@@ -5,3 +5,51 @@ config:
   pulumi:tags:
     value:
       pulumi:template: oci-go
+  budgetAmount:
+    type: integer
+    default: 1
+  budgetThreshold:
+    type: number
+    default: 10
+  vcnCidr:
+    type: string
+    default: 10.0.0.0/16
+  clusterSubnetCidr:
+    type: string
+    default: 10.0.1.0/24
+  nodeSubnetCidr:
+    type: string
+    default: 10.0.2.0/24
+  lbSubnetCidr:
+    type: string
+    default: 10.0.3.0/24
+  clusterType:
+    type: string
+    default: BASIC_CLUSTER
+  podsCidr:
+    type: string
+    default: 10.244.0.0/16
+  servicesCidr:
+    type: string
+    default: 10.96.0.0/16
+  nodeShape:
+    type: string
+    default: VM.Standard.A1.Flex
+  nodeCount:
+    type: integer
+    default: 2
+  nodeOcpus:
+    type: number
+    default: 2
+  nodeMemoryInGbs:
+    type: number
+    default: 12
+  bootVolumeSizeInGbs:
+    type: string
+    default: "100"
+  operatingSystem:
+    type: string
+    default: Oracle Linux
+  operatingSystemVersion:
+    type: string
+    default: "9"

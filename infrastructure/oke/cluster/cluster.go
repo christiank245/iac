@@ -3,19 +3,30 @@ package cluster
 import (
 	"encoding/base64"
 	"fmt"
+	"strings"
 
 	"github.com/pulumi/pulumi-oci/sdk/v4/go/oci/containerengine"
-	"github.com/pulumi/pulumi-oci/sdk/v4/go/oci/core"
 	"github.com/pulumi/pulumi-oci/sdk/v4/go/oci/identity"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
 type OKEClusterArgs struct {
-	CompartmentID     pulumi.StringInput
-	KubernetesVersion pulumi.StringInput
-	VcnID             pulumi.StringInput
-	ClusterSubnetID   pulumi.StringInput
-	NodeSubnetID      pulumi.StringInput
+	CompartmentID          pulumi.StringInput
+	KubernetesVersion      pulumi.StringInput
+	VcnID                  pulumi.StringInput
+	ClusterSubnetID        pulumi.StringInput
+	NodeSubnetID           pulumi.StringInput
+	LbSubnetID             pulumi.StringInput
+	ClusterType            string
+	PodsCidr               string
+	ServicesCidr           string
+	NodeShape              string
+	NodeCount              int
+	NodeOcpus              float64
+	NodeMemoryInGbs        float64
+	BootVolumeSizeInGbs    string
+	OperatingSystem        string
+	OperatingSystemVersion string
 }
 
 type OKECluster struct {
@@ -26,117 +37,192 @@ type OKECluster struct {
 }
 
 func NewOkeCluster(ctx *pulumi.Context, name string, args *OKEClusterArgs, opts ...pulumi.ResourceOption) (*OKECluster, error) {
-	nodeShape := pulumi.String("VM.Standard.A1.Flex")
 	component := &OKECluster{}
+	if err := ctx.RegisterComponentResource("oke:cluster:OKECluster", name, component, opts...); err != nil {
+		return nil, err
+	}
 
-	cluster, err := containerengine.NewCluster(ctx, "oke-cluster", &containerengine.ClusterArgs{
+	clusterType := args.ClusterType
+	if clusterType == "" {
+		clusterType = "BASIC_CLUSTER"
+	}
+	podsCidr := args.PodsCidr
+	if podsCidr == "" {
+		podsCidr = "10.244.0.0/16"
+	}
+	servicesCidr := args.ServicesCidr
+	if servicesCidr == "" {
+		servicesCidr = "10.96.0.0/16"
+	}
+	nodeShape := args.NodeShape
+	if nodeShape == "" {
+		nodeShape = "VM.Standard.A1.Flex"
+	}
+	nodeCount := args.NodeCount
+	if nodeCount <= 0 {
+		nodeCount = 2
+	}
+	nodeOcpus := args.NodeOcpus
+	if nodeOcpus <= 0 {
+		nodeOcpus = 2
+	}
+	nodeMemoryInGbs := args.NodeMemoryInGbs
+	if nodeMemoryInGbs <= 0 {
+		nodeMemoryInGbs = 12
+	}
+	bootVolumeSize := args.BootVolumeSizeInGbs
+	if bootVolumeSize == "" {
+		bootVolumeSize = "100"
+	}
+	osName := args.OperatingSystem
+	if osName == "" {
+		osName = "Oracle Linux"
+	}
+	osVersion := args.OperatingSystemVersion
+	if osVersion == "" {
+		osVersion = "9"
+	}
+	lbSubnetID := args.LbSubnetID
+	if lbSubnetID == nil {
+		lbSubnetID = args.ClusterSubnetID
+	}
+
+	childOpts := pulumi.Parent(component)
+
+	cluster, err := containerengine.NewCluster(ctx, fmt.Sprintf("%s-cluster", name), &containerengine.ClusterArgs{
 		CompartmentId:     args.CompartmentID,
-		Name:              pulumi.String("oke-cluster"),
+		Name:              pulumi.String(fmt.Sprintf("oke-%s-cluster", name)),
 		VcnId:             args.VcnID,
 		KubernetesVersion: args.KubernetesVersion,
-		Type:              pulumi.String("BASIC_CLUSTER"),
+		Type:              pulumi.String(clusterType),
 		EndpointConfig: &containerengine.ClusterEndpointConfigArgs{
 			SubnetId:          args.ClusterSubnetID,
 			IsPublicIpEnabled: pulumi.Bool(true),
 		},
 		Options: &containerengine.ClusterOptionsArgs{
-			ServiceLbSubnetIds: pulumi.StringArray{args.ClusterSubnetID},
+			ServiceLbSubnetIds: pulumi.StringArray{lbSubnetID},
 			KubernetesNetworkConfig: &containerengine.ClusterOptionsKubernetesNetworkConfigArgs{
-				PodsCidr:     pulumi.String("10.244.0.0/16"),
-				ServicesCidr: pulumi.String("10.96.0.0/16"),
+				PodsCidr:     pulumi.String(podsCidr),
+				ServicesCidr: pulumi.String(servicesCidr),
 			},
 		},
-	})
+	}, childOpts)
 	if err != nil {
 		return nil, err
 	}
+	component.Cluster = cluster
 
 	// ---------- Node Pool ----------
-	// For a real setup, query availability domains and images.
 	adsOutput := identity.GetAvailabilityDomainsOutput(ctx, identity.GetAvailabilityDomainsOutputArgs{
 		CompartmentId: args.CompartmentID,
-	})
+	}, pulumi.Parent(component))
 
-	firstADName := adsOutput.ApplyT(func(res identity.GetAvailabilityDomainsResult) (string, error) {
-		if len(res.AvailabilityDomains) == 0 {
-			return "", fmt.Errorf("no availability domains found")
+	placementConfigs := pulumi.All(adsOutput, args.NodeSubnetID).ApplyT(func(all []any) ([]containerengine.NodePoolNodeConfigDetailsPlacementConfig, error) {
+		ads := all[0].(identity.GetAvailabilityDomainsResult)
+		subnetID := all[1].(string)
+		if len(ads.AvailabilityDomains) == 0 {
+			return nil, fmt.Errorf("no availability domains found")
 		}
-		return res.AvailabilityDomains[0].Name, nil
-	}).(pulumi.StringOutput)
-
-	secondADName := adsOutput.ApplyT(func(res identity.GetAvailabilityDomainsResult) (string, error) {
-		if len(res.AvailabilityDomains) == 0 {
-			return "", fmt.Errorf("no availability domains found")
+		configs := make([]containerengine.NodePoolNodeConfigDetailsPlacementConfig, len(ads.AvailabilityDomains))
+		for i, ad := range ads.AvailabilityDomains {
+			configs[i] = containerengine.NodePoolNodeConfigDetailsPlacementConfig{
+				AvailabilityDomain: ad.Name,
+				SubnetId:           subnetID,
+			}
 		}
-		return res.AvailabilityDomains[1].Name, nil
-	}).(pulumi.StringOutput)
+		return configs, nil
+	}).(containerengine.NodePoolNodeConfigDetailsPlacementConfigArrayOutput)
 
-	// You should look up the latest OKE image OCID for your region/shape.
-	// Here we use a placeholder; replace with a real image OCID.
-	imageIDSOutput := core.GetImagesOutput(ctx, core.GetImagesOutputArgs{
-		CompartmentId:          args.CompartmentID,
-		OperatingSystem:        pulumi.String("Oracle Linux"),
-		OperatingSystemVersion: pulumi.String("9"),
-		Shape:                  nodeShape,
-		SortBy:                 pulumi.String("TIMECREATED"),
-	})
-
-	imageID := imageIDSOutput.ApplyT(func(res core.GetImagesResult) (string, error) {
-		if len(res.Images) == 0 {
-			return "", fmt.Errorf("no availability images found")
-		}
-		return res.Images[0].Id, nil
-	}).(pulumi.StringOutput)
-
-	placementConfigs := containerengine.NodePoolNodeConfigDetailsPlacementConfigArray{
-		&containerengine.NodePoolNodeConfigDetailsPlacementConfigArgs{
-			AvailabilityDomain: firstADName,
-			SubnetId:           args.NodeSubnetID,
-		},
-		&containerengine.NodePoolNodeConfigDetailsPlacementConfigArgs{
-			AvailabilityDomain: secondADName,
-			SubnetId:           args.NodeSubnetID,
-		},
+	osArch := "X86_64"
+	if strings.Contains(nodeShape, ".A1.") || strings.Contains(nodeShape, ".A2.") || strings.Contains(nodeShape, ".A4.") {
+		osArch = "AARCH64"
 	}
+
+	nodePoolOptionsOutput := containerengine.GetNodePoolOptionOutput(ctx, containerengine.GetNodePoolOptionOutputArgs{
+		CompartmentId:      args.CompartmentID.ToStringOutput(),
+		NodePoolOptionId:   cluster.ID(),
+		NodePoolK8sVersion: args.KubernetesVersion.ToStringOutput(),
+		NodePoolOsArch:     pulumi.String(osArch),
+		NodePoolOsType:     pulumi.String(osName),
+	}, pulumi.Parent(component))
+
+	imageID := pulumi.All(nodePoolOptionsOutput, args.KubernetesVersion).ApplyT(func(all []any) (string, error) {
+		opts := all[0].(containerengine.GetNodePoolOptionResult)
+		k8sVer := strings.TrimPrefix(all[1].(string), "v")
+
+		osTokens := strings.Fields(osName)
+		osPrefix := strings.Join(osTokens, "-") + "-" + osVersion // e.g. "Oracle-Linux-9"
+
+		var fallbackID string
+		for _, src := range opts.Sources {
+			if src.SourceType != "IMAGE" {
+				continue
+			}
+			// OKE sourceName format:
+			// - AARCH64: Oracle-Linux-9.x-aarch64-YYYY.MM.DD-0-OKE-1.xx.x-...
+			// - X86_64:  Oracle-Linux-9.x-YYYY.MM.DD-0-OKE-1.xx.x-... (no GPU)
+			if strings.Contains(src.SourceName, "-Gen2-GPU-") {
+				continue
+			}
+			if osArch == "AARCH64" && !strings.Contains(src.SourceName, "-aarch64-") {
+				continue
+			}
+			if osArch == "X86_64" && strings.Contains(src.SourceName, "-aarch64-") {
+				continue
+			}
+			if !strings.HasPrefix(src.SourceName, osPrefix+".") && !strings.HasPrefix(src.SourceName, osPrefix+"-") {
+				continue
+			}
+			if fallbackID == "" {
+				fallbackID = src.ImageId
+			}
+			if strings.Contains(src.SourceName, "-OKE-"+k8sVer) {
+				return src.ImageId, nil
+			}
+		}
+		if fallbackID != "" {
+			return fallbackID, nil
+		}
+		return "", fmt.Errorf("no OKE worker image found for %s %s (%s, k8s %s)", osName, osVersion, osArch, k8sVer)
+	}).(pulumi.StringOutput)
 
 	cloudInitScript := `#cloud-config
 bootcmd:
   - |
     set -e
-    # Grow partition 1 on the boot disk (commonly /dev/sda)
-    if command -v growpart >/dev/null 2>&1; then
-      growpart /dev/sda 1 || true
-    fi
-    # Resize filesystem (ext4 or xfs)
-    if findmnt -n -o FSTYPE / | grep -q ext4; then
-      resize2fs /dev/sda1 || true
-    elif findmnt -n -o FSTYPE / | grep -q xfs; then
-      xfs_growfs / || true
-    fi
+    # Grow partition on the boot disk
+    /usr/libexec/oci-growfs -y || true
+runcmd:
+  - |
+    set -e
+    curl --fail -H "Authorization: Bearer Oracle" -L0 http://169.254.169.254/opc/v2/instance/metadata/oke_init_script | base64 --decode >/var/run/oke-init.sh
+    bash /var/run/oke-init.sh
+    dnf install -y iscsi-initiator-utils nfs-utils
+    systemctl enable --now iscsid
 `
 
 	base64CloudInit := base64.StdEncoding.EncodeToString([]byte(cloudInitScript))
 
-	nodePool, err := containerengine.NewNodePool(ctx, "oke-node-pool", &containerengine.NodePoolArgs{
+	nodePool, err := containerengine.NewNodePool(ctx, fmt.Sprintf("%s-node-pool", name), &containerengine.NodePoolArgs{
 		ClusterId:         cluster.ID(),
 		CompartmentId:     args.CompartmentID,
-		Name:              pulumi.String("oke-node-pool"),
+		Name:              pulumi.String(fmt.Sprintf("oke-%s-node-pool", name)),
 		KubernetesVersion: args.KubernetesVersion,
-		NodeShape:         nodeShape,
+		NodeShape:         pulumi.String(nodeShape),
 		NodeMetadata: pulumi.StringMap{
 			"user_data": pulumi.String(base64CloudInit),
 		},
 		NodeShapeConfig: &containerengine.NodePoolNodeShapeConfigArgs{
-			MemoryInGbs: pulumi.Float64(12),
-			Ocpus:       pulumi.Float64(2),
+			MemoryInGbs: pulumi.Float64(nodeMemoryInGbs),
+			Ocpus:       pulumi.Float64(nodeOcpus),
 		},
 		NodeSourceDetails: &containerengine.NodePoolNodeSourceDetailsArgs{
 			ImageId:             imageID,
 			SourceType:          pulumi.String("IMAGE"),
-			BootVolumeSizeInGbs: pulumi.String("100"),
+			BootVolumeSizeInGbs: pulumi.String(bootVolumeSize),
 		},
 		NodeConfigDetails: &containerengine.NodePoolNodeConfigDetailsArgs{
-			Size:             pulumi.Int(2),
+			Size:             pulumi.Int(nodeCount),
 			PlacementConfigs: placementConfigs,
 		},
 		InitialNodeLabels: containerengine.NodePoolInitialNodeLabelArray{
@@ -145,15 +231,18 @@ bootcmd:
 				Value: pulumi.String(name),
 			},
 		},
-	})
+	}, childOpts)
 	if err != nil {
 		return nil, err
 	}
+	component.ClusterNodePool = nodePool
 
-	// ---------- Exports ----------
-	ctx.Export("clusterId", cluster.ID())
-	ctx.Export("nodePoolId", nodePool.ID())
+	if err := ctx.RegisterResourceOutputs(component, pulumi.Map{
+		"clusterId":  cluster.ID(),
+		"nodePoolId": nodePool.ID(),
+	}); err != nil {
+		return nil, err
+	}
 
-	component.Cluster = cluster
 	return component, nil
 }
