@@ -1,5 +1,3 @@
-environment:
-  - oke/shared
 config:
   oci:tenancyOcid:
     secure: AAABAEvUEeXvJ7yXWxw9UrLqaW6Dfux1Fo0rl50J2RWKUpk9deKtczoB55QCvhnrBUrbV8hKkufp2BTdiqhORcWPqYwWhbNPJbLaKtgsVtAyIk27SAbdfAKK/eGGh6cu4bOPTNED0fbfsvDTma83
@@ -10,19 +8,3 @@ config:
   oci:region: eu-frankfurt-1
   oci:privateKey:
     secure: AAABAAFKa3opjIbOkX2wkKIogcQUgwxjFcFkCtWN2ifHl0uqGuRTatAvYtbZokQ8G+KBYZjEp1kRp9Q72SjCcESx6kmooTsXRfuxkFYwZ9i1lEBu5yKQoulQZTvWhi5Iy0a0K/6BF+iiR6sW2BTXFC3vuvAdHPY2J8f8tVSfZyn7UOY7gJDGth096FZfP+zOigMh+srlgENxO5a3a1ZlTTlWebUl4DhlxsCsZuaukK/wTWvDMcEShe0Or5vXNWm5iUly6kecKeP4xf2cSOLFzQZ58ftvYghSisSSuVKkzWlXJGK9VjW2Ft8FTDLxCHnKyPJl8sv0w11MVwvz+ulyYNL7ZpKqfY6tzCoEgBC6m7G19T4hkXxaREKBkxnaGhyj0U00Pl75mVWpeRoUZ+0l6nSpsjgMN/R8rwIQqQdofdkosMYyvy6mOWU3iq2a3+G/o4HB570yWao4egSL3n9M+FhDfCfI9IcJI3rgcgNUvIKyA6qs1u4hX94FU3oJ0K2+SbLxPiYK4n1yevP+E+kNnVPfnBMMIhmeVp6kj1gRJyRXSHqRJERQL4T9VD+uML+3Jg4i5wOpOtNEWhAVxw/RdczJaLkE+IFwU07hsgUBM0r+Ln1Yvui2VnGdtu5c3kfR7uqKhOmCjr6KEq6/WRpA3hGRimSd587jjvIx2xT+iLx4Hvp6z10bMS9TY7UE/p5tsNOTLFOVAcTy6DA6ta+neLVgZxe+E32O5x+zuC+G38weo9hQzFRkbaP6cOaehQjQ/iXkRVkz8sMEEf/17WMudpcmCoyS3BL59BxEBknHq/I9z8cArw6of0cneY3U/x2ORmp7HEHXxe/+EC2XVL9n3yuMLb/RBmC6lL3CD1+Rln5gHp16BLyJgl2l/tmz1PTBvYu32d2zkJIGiQrjaJKT2W9Gtx6RJQNMwMz3j1+a87erDTwAGVAISlR2cf/7SR9cIsVaZ0yEMs8K55nQuWJpUf6Qq1yslEoRXUehugO8MPV5u57N3V+l/tzHFd7EtZJApj+9mh/DEQ6HaeQmGPHIDXJ5VjjsloVulFBbxKufyQ0ahlGwwrrdS8oeibuOwt/Evc1oxlCWR1dFFg8BqGAHdpYsLZKE34S5nyByz8kXKyQ77IAEbHktUNsT/70Rxq/1uHHgaCUoDlcNGDksdMYHADdaUM/rdoI2xta+5gZ4/L63pqbiRzxL0Q4hn5inhsRmtDQjbNqfmW6JBHH++oY3rNsN9bcEX34lUKBh1utZy230BizbjC1klpVL+ZpyRGQUp4tlMLPPRuOnNFHKOg6Mg/UuntMZ0FD7iyCsryjsLIHr8KSnmG8vD7IGMhyiU5YBKrI/KBeYgquIHzPmCebShKA/7SaEPHpySdeViXst9cqzEFdeRumeJXc+kBzl+D0IypNu8yB4V7pJhWhzjvxpsUqD+e54Ajm7jMRCy6OW1lhWAVKU/AsDJ/wF+Y0wi1soAnjaxt2be4MaSw57M65UNpr7dCImJ+vt0iT+NzMpEmkSDQEeF6rg/CUHyjzbDi+MK+jn/cQcm9ewegoH+kdLiej9/sRgBobBf48/yytkhR4/Ys1Xf1JURGmPR2dWoE7fqf4ItvUXle2pUHzq29mWDjCKYyKUQydwHsHzbZh2cyCNZC/Z8br2mRqQ0yJkC7uulOn853qrprLAEFIR7mHyw/7X5zLF+4TgvXMQhhXLc8CAJGUjU4modZXwJi+eV+iwUw0IQL9wrDuBjE8qMdCFsHikUoWK5CDe6vOm+V6HJb+U9vI+pohoWuPwRjGlWtY2KwpXZMvqHtNmxWvMKi+ZyzWv1YoTF+mlOrOySKMqQi+f0aR8c0B7zMGrzHaj+cL2ivRkW7QNWLsz3SfwMSXuVTIntydr6RK9Q3LlQJZ56lNGSLVm5YNJN33J6ukle29x2DThu+iKmFE+s8PEMiGjQI0jCKhhYzaKWVW+0e7wyJk0hnmXpX7D5OQy/u6xQ1XpKcfCnT5kOFJXqUcHsKcXw34aBwHN4yT6yO4FbZJcDBzymwrp7KHkJ/MY4zfZ8BSrjGNkjeA/WE6RBN+LbW7rysv98jIzBP45LHg/+g4il6brUu+esXbiZ6OChqTRBg1uK+4YETO4BlnEoDNodMmJRqpKfWQ1Z8wffnFNaIdcTroK2PaAwIZepu+l/G1k5DT89qtUqLtGz71S3StmNSqwqnCqYl5beb0opnAtaNZarCNqPB4SMcFNsNITbNnyPI3ltvegkxyGtr83JBMESR1s7rzDpHQi10VjSgQ3s82zRBfClrje+pSO07BFzs0D9uu0bKFrh7NYRM8miyHn3xSJ4Ngyow==
-  oke:budgetAmount: "1"
-  oke:budgetThreshold: "10"
-  oke:vcnCidr: 10.0.0.0/16
-  oke:clusterSubnetCidr: 10.0.1.0/24
-  oke:nodeSubnetCidr: 10.0.2.0/24
-  oke:lbSubnetCidr: 10.0.3.0/24
-  oke:clusterType: BASIC_CLUSTER
-  oke:podsCidr: 10.244.0.0/16
-  oke:servicesCidr: 10.96.0.0/16
-  oke:nodeShape: VM.Standard.A1.Flex
-  oke:nodeCount: "2"
-  oke:nodeOcpus: "2"
-  oke:nodeMemoryInGbs: "12"
-  oke:bootVolumeSizeInGbs: "100"
-  oke:operatingSystem: Oracle Linux
-  oke:operatingSystemVersion: "9"

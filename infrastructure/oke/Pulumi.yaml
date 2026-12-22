@@ -5,6 +5,9 @@ config:
   pulumi:tags:
     value:
       pulumi:template: oci-go
+  budgetAlertRecipient:
+    type: string
+    default: mailanck@me.com
   budgetAmount:
     type: integer
     default: 1
@@ -23,6 +26,9 @@ config:
   lbSubnetCidr:
     type: string
     default: 10.0.3.0/24
+  kubernetesVersion:
+    type: string
+    default: v1.36.6
   clusterType:
     type: string
     default: BASIC_CLUSTER
