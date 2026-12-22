@@ -89,11 +89,40 @@ func NewOkeCluster(ctx *pulumi.Context, name string, args *OKEClusterArgs, opts 
 
 	childOpts := pulumi.Parent(component)
 
+	allNodePoolOptions := containerengine.GetNodePoolOptionOutput(ctx, containerengine.GetNodePoolOptionOutputArgs{
+		CompartmentId:    args.CompartmentID.ToStringOutput(),
+		NodePoolOptionId: pulumi.String("all"),
+	}, pulumi.Parent(component))
+
+	resolvedK8sVersion := pulumi.All(allNodePoolOptions, args.KubernetesVersion.ToStringOutput()).ApplyT(func(all []any) (string, error) {
+		opts := all[0].(containerengine.GetNodePoolOptionResult)
+		requested := all[1].(string)
+		if !strings.HasPrefix(requested, "v") {
+			requested = "v" + requested
+		}
+		for _, v := range opts.KubernetesVersions {
+			if v == requested {
+				return v, nil
+			}
+		}
+		var latestMatch string
+		prefix := requested + "."
+		for _, v := range opts.KubernetesVersions {
+			if strings.HasPrefix(v, prefix) {
+				latestMatch = v
+			}
+		}
+		if latestMatch != "" {
+			return latestMatch, nil
+		}
+		return requested, nil
+	}).(pulumi.StringOutput)
+
 	cluster, err := containerengine.NewCluster(ctx, fmt.Sprintf("%s-cluster", name), &containerengine.ClusterArgs{
 		CompartmentId:     args.CompartmentID,
 		Name:              pulumi.String(fmt.Sprintf("oke-%s-cluster", name)),
 		VcnId:             args.VcnID,
-		KubernetesVersion: args.KubernetesVersion,
+		KubernetesVersion: resolvedK8sVersion,
 		Type:              pulumi.String(clusterType),
 		EndpointConfig: &containerengine.ClusterEndpointConfigArgs{
 			SubnetId:          args.ClusterSubnetID,
@@ -117,7 +146,7 @@ func NewOkeCluster(ctx *pulumi.Context, name string, args *OKEClusterArgs, opts 
 		CompartmentId: args.CompartmentID,
 	}, pulumi.Parent(component))
 
-	placementConfigs := pulumi.All(adsOutput, args.NodeSubnetID).ApplyT(func(all []any) ([]containerengine.NodePoolNodeConfigDetailsPlacementConfig, error) {
+	placementConfigs := pulumi.All(adsOutput, args.NodeSubnetID.ToStringOutput()).ApplyT(func(all []any) ([]containerengine.NodePoolNodeConfigDetailsPlacementConfig, error) {
 		ads := all[0].(identity.GetAvailabilityDomainsResult)
 		subnetID := all[1].(string)
 		if len(ads.AvailabilityDomains) == 0 {
@@ -139,14 +168,11 @@ func NewOkeCluster(ctx *pulumi.Context, name string, args *OKEClusterArgs, opts 
 	}
 
 	nodePoolOptionsOutput := containerengine.GetNodePoolOptionOutput(ctx, containerengine.GetNodePoolOptionOutputArgs{
-		CompartmentId:      args.CompartmentID.ToStringOutput(),
-		NodePoolOptionId:   cluster.ID(),
-		NodePoolK8sVersion: args.KubernetesVersion.ToStringOutput(),
-		NodePoolOsArch:     pulumi.String(osArch),
-		NodePoolOsType:     pulumi.String(osName),
+		CompartmentId:    args.CompartmentID.ToStringOutput(),
+		NodePoolOptionId: cluster.ID(),
 	}, pulumi.Parent(component))
 
-	imageID := pulumi.All(nodePoolOptionsOutput, args.KubernetesVersion).ApplyT(func(all []any) (string, error) {
+	imageID := pulumi.All(nodePoolOptionsOutput, resolvedK8sVersion).ApplyT(func(all []any) (string, error) {
 		opts := all[0].(containerengine.GetNodePoolOptionResult)
 		k8sVer := strings.TrimPrefix(all[1].(string), "v")
 
@@ -207,7 +233,7 @@ runcmd:
 		ClusterId:         cluster.ID(),
 		CompartmentId:     args.CompartmentID,
 		Name:              pulumi.String(fmt.Sprintf("oke-%s-node-pool", name)),
-		KubernetesVersion: args.KubernetesVersion,
+		KubernetesVersion: resolvedK8sVersion,
 		NodeShape:         pulumi.String(nodeShape),
 		NodeMetadata: pulumi.StringMap{
 			"user_data": pulumi.String(base64CloudInit),

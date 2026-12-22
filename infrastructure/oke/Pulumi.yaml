@@ -9,7 +9,7 @@ config:
     type: integer
     default: 1
   budgetThreshold:
-    type: number
+    type: integer
     default: 10
   vcnCidr:
     type: string
@@ -39,10 +39,10 @@ config:
     type: integer
     default: 2
   nodeOcpus:
-    type: number
+    type: integer
     default: 2
   nodeMemoryInGbs:
-    type: number
+    type: integer
     default: 12
   bootVolumeSizeInGbs:
     type: string
