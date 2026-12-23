@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "gomod": {
+    "enabled": true,
+    "managerFilePatterns": [
+      "/(^|/)go\\.mod$/"
+    ],
+    "postUpdateOptions": [
+      "gomodTidy"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Group Pulumi Go SDK updates",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDepTypes": [
+        "require"
+      ],
+      "groupName": "go dependencies"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update Helm chart versions in GitOps definition.yaml files",
+      "managerFilePatterns": [
+        "/(^|/)definition\\.yaml$/"
+      ],
+      "matchStrings": [
+        "repository:\\s*[\"']?(?<registryUrl>\\S+?)[\"']?\\s+chartName:\\s*[\"']?(?<depName>\\S+?)[\"']?\\s+chartVersion:\\s*[\"']?(?<currentValue>\\S+?)[\"']?(?:\\s|$)"
+      ],
+      "datasourceTemplate": "helm"
+    }
+  ]
+}
