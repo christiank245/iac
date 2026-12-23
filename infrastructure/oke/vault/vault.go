@@ -120,7 +120,8 @@ func NewOKEVault(ctx *pulumi.Context, name string, args *OKEVaultArgs, opts ...p
 		Statements: pulumi.StringArray{
 			pulumi.Sprintf("Allow dynamic-group %s to manage secret-family in compartment id %s", dynamicGroup.Name, args.CompartmentID),
 			pulumi.Sprintf("Allow dynamic-group %s to use keys in compartment id %s", dynamicGroup.Name, args.CompartmentID),
-			pulumi.Sprintf("Allow dynamic-group %s to read vaults in compartment id %s", dynamicGroup.Name, args.CompartmentID),
+			pulumi.Sprintf("Allow dynamic-group %s to use key-delegate in compartment id %s", dynamicGroup.Name, args.CompartmentID),
+			pulumi.Sprintf("Allow dynamic-group %s to use vaults in compartment id %s", dynamicGroup.Name, args.CompartmentID),
 		},
 	}, childOpts)
 	if err != nil {
