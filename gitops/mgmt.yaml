@@ -10,7 +10,7 @@ spec:
         repoURL: https://github.com/christiank245/iac
         revision: main
         files:
-          - path: gitops/k8s1/*/*/definition.yaml
+          - path: gitops/mgmt/*/*/definition.yaml
         values:
           type: '{{ index (splitList "/" .path.path) 2 }}'
           application: '{{ index (splitList "/" .path.path) 3 }}'
@@ -37,12 +37,12 @@ spec:
           helm:
             releaseName: "{{ .values.application}}"
             valueFiles:
-              - "$values/gitops/k8s1/{{.values.type}}/{{.values.application}}/values.yaml"
+              - "$values/gitops/mgmt/{{.values.type}}/{{.values.application}}/values.yaml"
             ignoreMissingValueFiles: true
         - repoURL: https://github.com/ck0ne9000/iac
           targetRevision: main
           ref: values
-          path: "gitops/k8s1/{{.values.type}}/{{.values.application}}"
+          path: "gitops/mgmt/{{.values.type}}/{{.values.application}}"
       destination:
         name: in-cluster
         namespace: "{{ .values.application }}"
