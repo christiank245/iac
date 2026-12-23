@@ -1,0 +1,3 @@
+repository: https://charts.longhorn.io
+chartName: longhorn
+chartVersion: 1.13.1

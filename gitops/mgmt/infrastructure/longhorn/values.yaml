@@ -1,0 +1,39 @@
+preUpgradeChecker:
+  # Recommended by Longhorn when deploying via Argo CD
+  jobEnabled: false
+
+csi:
+  # Match the 2-node OKE cluster count
+  attacherReplicaCount: 2
+  provisionerReplicaCount: 2
+  resizerReplicaCount: 2
+  snapshotterReplicaCount: 2
+
+persistence:
+  defaultClass: true
+  defaultFsType: ext4
+  # Match the 2-node OKE cluster count so volumes do not stay Degraded waiting for a 3rd node
+  defaultClassReplicaCount: 2
+  reclaimPolicy: Delete
+  # Reclaim host disk space across snapshot chains when files are deleted/trimmed inside volumes
+  unmapMarkSnapChainRemoved: enabled
+
+defaultSettings:
+  # Use the root disk (/var/lib/longhorn on the 100GB boot volume) on all nodes
+  createDefaultDiskLabeledNodes: false
+  defaultDataPath: /var/lib/longhorn/
+  defaultReplicaCount: '{"v1":"2","v2":"2"}'
+
+  # Prevent the root disk from running full and triggering kubelet DiskPressure:
+  # 1. Reserve 30% of the root disk (~30GB of 100GB) for OS, kubelet, and container images/logs
+  storageReservedPercentageForDefaultDisk: 30
+  # 2. Stop scheduling new replicas onto a node if free root disk space drops below 25%
+  storageMinimalAvailablePercentage: 25
+  # 3. Disable storage over-provisioning (1:1 limit on allocated volume size vs usable disk space)
+  storageOverProvisioningPercentage: 100
+
+  # Automatically reclaim disk space from snapshots, filesystem trim, and orphaned replicas
+  removeSnapshotsDuringFilesystemTrim: true
+  autoCleanupSystemGeneratedSnapshot: true
+  orphanResourceAutoDeletion: "replica-data;instance"
+  snapshotMaxCount: 10
