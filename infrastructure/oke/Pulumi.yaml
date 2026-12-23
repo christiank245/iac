@@ -28,7 +28,7 @@ config:
     default: 10.0.3.0/24
   kubernetesVersion:
     type: string
-    default: v1.36.6
+    default: v1.37.1
   clusterType:
     type: string
     default: BASIC_CLUSTER
@@ -59,3 +59,12 @@ config:
   operatingSystemVersion:
     type: string
     default: "9"
+  vaultType:
+    type: string
+    default: DEFAULT
+  keyProtectionMode:
+    type: string
+    default: SOFTWARE
+  keyLength:
+    type: integer
+    default: 32

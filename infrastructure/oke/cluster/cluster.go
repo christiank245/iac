@@ -34,6 +34,7 @@ type OKECluster struct {
 
 	Cluster         *containerengine.Cluster
 	ClusterNodePool *containerengine.NodePool
+	KubeConfig      pulumi.StringOutput
 }
 
 func NewOkeCluster(ctx *pulumi.Context, name string, args *OKEClusterArgs, opts ...pulumi.ResourceOption) (*OKECluster, error) {
@@ -124,6 +125,11 @@ func NewOkeCluster(ctx *pulumi.Context, name string, args *OKEClusterArgs, opts 
 		VcnId:             args.VcnID,
 		KubernetesVersion: resolvedK8sVersion,
 		Type:              pulumi.String(clusterType),
+		ClusterPodNetworkOptions: containerengine.ClusterClusterPodNetworkOptionArray{
+			&containerengine.ClusterClusterPodNetworkOptionArgs{
+				CniType: pulumi.String("OCI_VCN_IP_NATIVE"),
+			},
+		},
 		EndpointConfig: &containerengine.ClusterEndpointConfigArgs{
 			SubnetId:          args.ClusterSubnetID,
 			IsPublicIpEnabled: pulumi.Bool(true),
@@ -250,6 +256,11 @@ runcmd:
 		NodeConfigDetails: &containerengine.NodePoolNodeConfigDetailsArgs{
 			Size:             pulumi.Int(nodeCount),
 			PlacementConfigs: placementConfigs,
+			NodePoolPodNetworkOptionDetails: &containerengine.NodePoolNodeConfigDetailsNodePoolPodNetworkOptionDetailsArgs{
+				CniType:        pulumi.String("OCI_VCN_IP_NATIVE"),
+				MaxPodsPerNode: pulumi.Int(31),
+				PodSubnetIds:   pulumi.StringArray{args.NodeSubnetID},
+			},
 		},
 		InitialNodeLabels: containerengine.NodePoolInitialNodeLabelArray{
 			&containerengine.NodePoolInitialNodeLabelArgs{
@@ -263,9 +274,17 @@ runcmd:
 	}
 	component.ClusterNodePool = nodePool
 
+	kubeConfig := containerengine.GetClusterKubeConfigOutput(ctx, containerengine.GetClusterKubeConfigOutputArgs{
+		ClusterId:    cluster.ID(),
+		Endpoint:     pulumi.String("PUBLIC_ENDPOINT"),
+		TokenVersion: pulumi.String("2.0.0"),
+	}, pulumi.Parent(component)).Content()
+	component.KubeConfig = pulumi.ToSecret(kubeConfig).(pulumi.StringOutput)
+
 	if err := ctx.RegisterResourceOutputs(component, pulumi.Map{
 		"clusterId":  cluster.ID(),
 		"nodePoolId": nodePool.ID(),
+		"kubeconfig": component.KubeConfig,
 	}); err != nil {
 		return nil, err
 	}

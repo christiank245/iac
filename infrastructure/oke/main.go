@@ -4,6 +4,7 @@ import (
 	"k8s/cluster"
 	"k8s/compartment"
 	"k8s/network"
+	"k8s/vault"
 
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi/config"
@@ -72,10 +73,23 @@ func main() {
 			return err
 		}
 
+		okeVault, err := vault.NewOKEVault(ctx, stackName, &vault.OKEVaultArgs{
+			CompartmentID:     comp.Compartment.ID(),
+			VaultType:         cfg.Get("vaultType"),
+			KeyProtectionMode: cfg.Get("keyProtectionMode"),
+			KeyLength:         cfg.GetInt("keyLength"),
+		})
+		if err != nil {
+			return err
+		}
+
 		ctx.Export("compartmentId", comp.Compartment.ID())
 		ctx.Export("vcnId", net.Vcn.ID())
 		ctx.Export("clusterId", oke.Cluster.ID())
 		ctx.Export("nodePoolId", oke.ClusterNodePool.ID())
+		ctx.Export("vaultId", okeVault.Vault.ID())
+		ctx.Export("masterKeyId", okeVault.MasterKey.ID())
+		ctx.Export("kubeconfig", oke.KubeConfig)
 
 		return nil
 	})
