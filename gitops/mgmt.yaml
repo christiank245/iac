@@ -7,7 +7,7 @@ spec:
   goTemplate: true
   generators:
     - git:
-        repoURL: https://github.com/ck0ne9000/iac
+        repoURL: https://github.com/christiank245/iac
         revision: main
         files:
           - path: gitops/k8s1/*/*/definition.yaml
