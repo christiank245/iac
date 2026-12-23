@@ -74,6 +74,7 @@ func main() {
 		}
 
 		okeVault, err := vault.NewOKEVault(ctx, stackName, &vault.OKEVaultArgs{
+			TenancyOCID:       pulumi.String(tenancyOcid),
 			CompartmentID:     comp.Compartment.ID(),
 			VaultType:         cfg.Get("vaultType"),
 			KeyProtectionMode: cfg.Get("keyProtectionMode"),
