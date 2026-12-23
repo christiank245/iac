@@ -22,7 +22,9 @@ type OKENetwork struct {
 
 	Vcn                 *core.Vcn
 	InternetGateway     *core.InternetGateway
+	NatGateway          *core.NatGateway
 	PublicRouteTable    *core.RouteTable
+	PrivateRouteTable   *core.RouteTable
 	ClusterSecurityList *core.SecurityList
 	ClusterSubnet       *core.Subnet
 	NodeSubnet          *core.Subnet
@@ -124,6 +126,33 @@ func NewOKENetwork(ctx *pulumi.Context, name string, args *OKENetworkArgs, opts 
 	}
 	component.PublicRouteTable = publicRouteTable
 
+	natGateway, err := core.NewNatGateway(ctx, fmt.Sprintf("%s-nat-gw", name), &core.NatGatewayArgs{
+		CompartmentId: args.CompartmentID,
+		VcnId:         vcn.ID(),
+		DisplayName:   pulumi.String(fmt.Sprintf("oke-%s-nat-gw", name)),
+	}, childOpts)
+	if err != nil {
+		return nil, err
+	}
+	component.NatGateway = natGateway
+
+	privateRouteTable, err := core.NewRouteTable(ctx, fmt.Sprintf("%s-private-rt", name), &core.RouteTableArgs{
+		CompartmentId: args.CompartmentID,
+		VcnId:         vcn.ID(),
+		DisplayName:   pulumi.String(fmt.Sprintf("oke-%s-private-rt", name)),
+		RouteRules: core.RouteTableRouteRuleArray{
+			&core.RouteTableRouteRuleArgs{
+				Destination:     pulumi.String("0.0.0.0/0"),
+				NetworkEntityId: natGateway.ID(),
+				DestinationType: pulumi.String("CIDR_BLOCK"),
+			},
+		},
+	}, childOpts)
+	if err != nil {
+		return nil, err
+	}
+	component.PrivateRouteTable = privateRouteTable
+
 	// Security list for control plane + nodes.
 	clusterSecurityList, err := core.NewSecurityList(ctx, fmt.Sprintf("%s-cluster-sl", name), &core.SecurityListArgs{
 		CompartmentId: args.CompartmentID,
@@ -191,17 +220,17 @@ func NewOKENetwork(ctx *pulumi.Context, name string, args *OKENetworkArgs, opts 
 	}
 	component.ClusterSubnet = clusterSubnet
 
-	// Subnet for worker nodes
+	// Private subnet for worker nodes and pods (egress via NAT Gateway)
 	nodeSubnet, err := core.NewSubnet(ctx, fmt.Sprintf("%s-node-subnet", name), &core.SubnetArgs{
 		CompartmentId:          args.CompartmentID,
 		VcnId:                  vcn.ID(),
 		CidrBlock:              pulumi.String(nodeSubnetCidr),
 		DisplayName:            pulumi.String(fmt.Sprintf("oke-%s-node-subnet", name)),
 		DnsLabel:               pulumi.String(sanitizeDNSLabel(name, "nodes")),
-		RouteTableId:           publicRouteTable.ID(),
+		RouteTableId:           privateRouteTable.ID(),
 		SecurityListIds:        pulumi.StringArray{clusterSecurityList.ID()},
-		ProhibitPublicIpOnVnic: pulumi.Bool(false),
-	}, childOpts)
+		ProhibitPublicIpOnVnic: pulumi.Bool(true),
+	}, childOpts, pulumi.DeleteBeforeReplace(true))
 	if err != nil {
 		return nil, err
 	}

@@ -268,7 +268,7 @@ runcmd:
 				Value: pulumi.String(name),
 			},
 		},
-	}, childOpts)
+	}, childOpts, pulumi.DeleteBeforeReplace(true), pulumi.ReplaceOnChanges([]string{"nodeConfigDetails"}))
 	if err != nil {
 		return nil, err
 	}
