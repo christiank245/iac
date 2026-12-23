@@ -10,12 +10,12 @@ spec:
     vendor: postgres
     host: keycloak-database-rw
     usernameSecret:
-      name: keycloak-postgres-credentials
+      name: keycloak-db-credentials
       key: username
     passwordSecret:
-      name: keycloak-postgres-credentials
+      name: keycloak-db-credentials
       key: password
   ingress:
     enabled: false
   hostname:
-    hostname: keycloak.k8s1.christiank.dev
+    hostname: keycloak.mgmt.christiank.dev
