@@ -1,9 +1,6 @@
 installCRDs: true
-config:
-  gatewayAPI:
-    enabled: true
-    enableListenerSet: true
-  featureGates:
-    ListenerSets: true
+featureGates: "ListenerSets=true"
 extraArgs:
+  - --enable-gateway-api
+  - --enable-gateway-api-listenerset
   - --acme-http01-solver-nameservers=1.1.1.1:53,8.8.8.8:53
