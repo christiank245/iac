@@ -8,7 +8,7 @@ spec:
   gatewayClassName: traefik
   listeners:
     - name: argocd-https
-      hostname: argocd.k8s1.christiank.dev
+      hostname: argocd.mgmt.christiank.dev
       port: 8443
       protocol: HTTPS
       allowedRoutes:
