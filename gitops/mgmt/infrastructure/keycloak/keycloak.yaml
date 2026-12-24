@@ -15,6 +15,10 @@ spec:
     passwordSecret:
       name: keycloak-db-credentials
       key: password
+  http:
+    httpEnabled: true
+  proxy:
+    headers: xforwarded
   ingress:
     enabled: false
   hostname:

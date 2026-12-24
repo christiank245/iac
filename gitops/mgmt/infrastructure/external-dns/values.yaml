@@ -1,5 +1,7 @@
 provider:
   name: cloudflare
+policy: sync
+enableGatewayListenerSets: true
 sources:
   - service
   - ingress

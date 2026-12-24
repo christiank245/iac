@@ -2,19 +2,16 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: traefik
-  annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-production"
+  namespace: traefik
 spec:
   gatewayClassName: traefik
+  allowedListeners:
+    namespaces:
+      from: All
   listeners:
-    - name: argocd-https
-      hostname: argocd.mgmt.christiank.dev
-      port: 8443
-      protocol: HTTPS
+    - name: web
+      port: 8000
+      protocol: HTTP
       allowedRoutes:
         namespaces:
           from: All
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - name: argocd-tls

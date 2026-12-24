@@ -1,3 +1,4 @@
 repository: https://traefik.github.io/charts
 chartName: traefik
 chartVersion: 43.3.1
+serverSideApply: true
