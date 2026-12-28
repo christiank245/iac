@@ -7,6 +7,10 @@ spec:
   storage:
     size: 1Gi
     storageClass: longhorn
+  bootstrap:
+    initdb:
+      database: keycloak
+      owner: keycloak
   managed:
     roles:
       - name: keycloak
