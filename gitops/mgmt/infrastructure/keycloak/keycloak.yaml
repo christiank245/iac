@@ -10,10 +10,10 @@ spec:
     vendor: postgres
     host: keycloak-database-rw
     usernameSecret:
-      name: keycloak-db-credentials
+      name: keycloak-database-app
       key: username
     passwordSecret:
-      name: keycloak-db-credentials
+      name: keycloak-database-app
       key: password
   http:
     httpEnabled: true
