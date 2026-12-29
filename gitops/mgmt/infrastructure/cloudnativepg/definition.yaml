@@ -1,4 +1,4 @@
 repository: https://cloudnative-pg.github.io/charts
 chartName: cloudnative-pg
-chartVersion: 0.28.0
+chartVersion: 0.30.0
 serverSideApply: true
