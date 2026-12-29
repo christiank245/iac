@@ -11,12 +11,3 @@ spec:
     initdb:
       database: keycloak
       owner: keycloak
-  managed:
-    roles:
-      - name: keycloak
-        ensure: present
-        comment: keycloak user
-        login: true
-        superuser: false
-        passwordSecret:
-          name: keycloak-postgres-credentials
