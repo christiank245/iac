@@ -11,3 +11,15 @@ spec:
     initdb:
       database: keycloak
       owner: keycloak
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: keycloak-db
+  namespace: keycloak
+spec:
+  name: keycloak
+  owner: keycloak
+  ensure: present
+  cluster:
+    name: keycloak-database
