@@ -2,6 +2,8 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: keycloak-database
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   instances: 1
   storage:
@@ -16,7 +18,8 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: keycloak-db
-  namespace: keycloak
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   name: keycloak
   owner: keycloak
