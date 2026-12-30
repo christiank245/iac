@@ -1,3 +1,3 @@
 repository: https://argoproj.github.io/argo-helm
 chartName: argo-cd
-chartVersion: 10.20.15
+chartVersion: 10.21.1
