@@ -3,3 +3,17 @@ global:
 configs:
   params:
     server.insecure: "true"
+  cm:
+    url: https://argocd.mgmt.christiank.dev
+    oidc.config: |
+      name: Keycloak
+      issuer: https://keycloak.mgmt.christiank.dev/realms/christiank.dev
+      clientID: argocd
+      clientSecret: $oidc.keycloak.clientSecret
+      refreshTokenThreshold: 2m
+      requestedScopes: ["openid", "profile", "email", "groups"]
+  rbac:
+    policy.default: role:readonly
+    scopes: "[groups]"
+    policy.csv: |
+      g, argocd-admins, role:admin
