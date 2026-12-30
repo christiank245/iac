@@ -1,9 +1,9 @@
 global:
-  domain: argocd.k8s1.christiank.dev
+  domain: grafana.mgmt.christiank.dev
 server:
   ingress:
     enabled: true
-    hostname: argocd.k8s1.christiank.dev
+    hostname: grafana.mgmt.christiank.dev
     tls: true
     annotations:
       cert-manager.io/cluster-issuer: "letsencrypt-production"
