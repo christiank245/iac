@@ -11,7 +11,7 @@ configs:
       clientID: argocd
       enablePKCEAuthentication: true
       refreshTokenThreshold: 2m
-      requestedScopes: ["openid", "profile", "email", "groups"]
+      requestedScopes: ["openid", "profile", "email", "groups", "offline_access"]
   rbac:
     policy.default: role:readonly
     scopes: "[groups]"
