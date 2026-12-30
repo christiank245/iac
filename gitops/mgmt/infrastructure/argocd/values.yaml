@@ -9,7 +9,7 @@ configs:
       name: Keycloak
       issuer: https://keycloak.mgmt.christiank.dev/realms/christiank.dev
       clientID: argocd
-      clientSecret: $oidc.keycloak.clientSecret
+      enablePKCEAuthentication: true
       refreshTokenThreshold: 2m
       requestedScopes: ["openid", "profile", "email", "groups"]
   rbac:
