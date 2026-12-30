@@ -3,6 +3,7 @@ global:
 configs:
   params:
     server.insecure: "true"
+    hydrator.enabled: "true"
   cm:
     url: https://argocd.mgmt.christiank.dev
     oidc.config: |
@@ -17,3 +18,5 @@ configs:
     scopes: "[groups]"
     policy.csv: |
       g, argocd-admins, role:admin
+commitServer:
+  enabled: true
