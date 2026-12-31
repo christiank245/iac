@@ -1,0 +1,15 @@
+queueMode:
+  enabled: false
+
+persistence:
+  enabled: true
+  accessModes: ["ReadWriteOnce"]
+  size: 5Gi
+  storageClassName: longhorn
+
+webhook:
+  enabled: true
+  url: "https://n8n.mgmt.christiank.dev"
+
+editor:
+  url: "https://n8n.mgmt.christiank.dev"
