@@ -1,4 +1,4 @@
 repository: https://prometheus-community.github.io/helm-charts
 chartName: kube-prometheus-stack
-chartVersion: 82.18.0
+chartVersion: 96.14.1
 serverSideApply: true
