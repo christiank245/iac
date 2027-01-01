@@ -32,7 +32,7 @@ spec:
   rules:
     - backendRefs:
         - name: n8n-main
-          port: 80
+          port: 5678
       matches:
         - path:
             type: PathPrefix
