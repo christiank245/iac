@@ -10,6 +10,9 @@ persistence:
   size: 5Gi
   storageClassName: longhorn
 
+secretRefs:
+  existingSecret: n8n-core-secrets
+
 webhook:
   enabled: true
   url: "https://n8n.mgmt.christiank.dev"
