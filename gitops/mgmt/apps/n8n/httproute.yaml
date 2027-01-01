@@ -31,7 +31,7 @@ spec:
     - "n8n.mgmt.christiank.dev"
   rules:
     - backendRefs:
-        - name: n8n-server
+        - name: n8n-main
           port: 80
       matches:
         - path:
