@@ -1,6 +1,9 @@
 queueMode:
   enabled: false
 
+taskRunners:
+  enabled: false
+
 persistence:
   enabled: true
   accessModes: ["ReadWriteOnce"]
