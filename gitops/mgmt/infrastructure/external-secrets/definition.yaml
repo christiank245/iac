@@ -1,4 +1,4 @@
 repository: https://charts.external-secrets.io
 chartName: external-secrets
-chartVersion: 2.15.0
+chartVersion: 3.0.0
 serverSideApply: true
