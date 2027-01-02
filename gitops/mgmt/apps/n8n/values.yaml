@@ -1,6 +1,12 @@
 queueMode:
   enabled: false
 
+database:
+  type: sqlite
+
+redis:
+  enabled: false
+
 taskRunners:
   enabled: false
 
